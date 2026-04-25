@@ -1,4 +1,4 @@
-// initiating the server i.e. creating an instance of express and use middlewares and routes
+// backend/src/app.js
 const express = require("express");
 const cors = require("cors");
 const cookieParser = require("cookie-parser");
@@ -20,5 +20,6 @@ app.use("/api/internships", require("./routes/internship.routes"));
 app.use("/api/genai", require("./routes/genai.routes"));
 app.use("/api/meetings", require("./routes/meeting.routes"));
 app.use("/api/chat", require("./routes/chat.routes"));
+app.use("/api/mockinterview", require("./routes/mockinterview.routes"));
 
 module.exports = app;
