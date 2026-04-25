@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 export default function Registration() {
   const [formData, setFormData] = useState({
@@ -12,6 +13,10 @@ export default function Registration() {
     company: "",
     jobRole: "",
   });
+
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const navigate = useNavigate();
 
   const handleChange = (e) => {
     setFormData({
@@ -29,6 +34,8 @@ export default function Registration() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setError("");
+    setLoading(true);
 
     try {
       const res = await fetch("http://localhost:5000/api/auth/register", {
@@ -42,63 +49,76 @@ export default function Registration() {
       const data = await res.json();
 
       if (res.ok) {
-        alert("Registration successful");
+        alert("✅ Registration successful! Redirecting to login...");
+        setTimeout(() => {
+          navigate("/login");
+        }, 1000);
       } else {
-        alert(data.msg || "Error");
+        setError(data.msg || "Registration failed");
       }
     } catch (err) {
       console.error(err);
-      alert("Server error");
+      setError("Server error. Please try again.");
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-100 to-indigo-200 px-4">
-
-      <div className="bg-white shadow-2xl rounded-3xl p-8 w-full max-w-lg">
-
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-100 via-purple-50 to-blue-100 px-4">
+      <div className="bg-white shadow-2xl rounded-3xl p-8 w-full max-w-lg backdrop-blur-sm bg-opacity-95">
         {/* Title */}
-        <h2 className="text-3xl font-bold text-center text-blue-600 mb-6">
-          Join Alumni Connect
-        </h2>
+        <div className="text-center mb-8">
+          <h2 className="text-4xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent mb-2">
+            Alumni Connect
+          </h2>
+          <p className="text-gray-600">Join our community today</p>
+        </div>
 
         {/* Role Toggle */}
-        <div className="flex bg-gray-100 rounded-xl p-1 mb-6">
+        <div className="flex bg-gray-100 rounded-xl p-1 mb-8 gap-1">
           <button
             type="button"
             onClick={() => handleRoleChange("student")}
-            className={`w-1/2 py-2 rounded-xl font-medium transition ${
+            className={`flex-1 py-3 rounded-lg font-semibold transition duration-300 ${
               formData.role === "student"
-                ? "bg-blue-600 text-white shadow"
-                : "text-gray-600"
+                ? "bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-lg"
+                : "text-gray-600 hover:text-gray-900"
             }`}
           >
-            Student
+            🎓 Student
           </button>
 
           <button
             type="button"
             onClick={() => handleRoleChange("alumni")}
-            className={`w-1/2 py-2 rounded-xl font-medium transition ${
+            className={`flex-1 py-3 rounded-lg font-semibold transition duration-300 ${
               formData.role === "alumni"
-                ? "bg-blue-600 text-white shadow"
-                : "text-gray-600"
+                ? "bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-lg"
+                : "text-gray-600 hover:text-gray-900"
             }`}
           >
-            Alumni
+            👔 Alumni
           </button>
         </div>
 
+        {/* Error Message */}
+        {error && (
+          <div className="mb-6 p-4 bg-red-50 border-l-4 border-red-500 text-red-700 rounded-lg">
+            {error}
+          </div>
+        )}
+
         {/* Form */}
         <form onSubmit={handleSubmit} className="space-y-4">
-
           {/* Common Fields */}
           <input
             type="text"
             name="name"
             placeholder="Full Name"
-            className="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-400 outline-none"
+            value={formData.name}
             onChange={handleChange}
+            className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition"
             required
           />
 
@@ -106,8 +126,9 @@ export default function Registration() {
             type="email"
             name="email"
             placeholder="Email Address"
-            className="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-400 outline-none"
+            value={formData.email}
             onChange={handleChange}
+            className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition"
             required
           />
 
@@ -115,8 +136,9 @@ export default function Registration() {
             type="password"
             name="password"
             placeholder="Password"
-            className="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-400 outline-none"
+            value={formData.password}
             onChange={handleChange}
+            className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition"
             required
           />
 
@@ -125,24 +147,27 @@ export default function Registration() {
             type="text"
             name="college"
             placeholder="College Name"
-            className="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-400 outline-none"
+            value={formData.college}
             onChange={handleChange}
+            className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition"
           />
 
           <input
             type="text"
             name="branch"
             placeholder="Branch / Stream"
-            className="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-400 outline-none"
+            value={formData.branch}
             onChange={handleChange}
+            className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition"
           />
 
           <input
             type="number"
             name="graduationYear"
             placeholder="Graduation Year"
-            className="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-400 outline-none"
+            value={formData.graduationYear}
             onChange={handleChange}
+            className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition"
           />
 
           {/* Alumni Fields */}
@@ -152,16 +177,18 @@ export default function Registration() {
                 type="text"
                 name="company"
                 placeholder="Current Company"
-                className="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-400 outline-none"
+                value={formData.company}
                 onChange={handleChange}
+                className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition"
               />
 
               <input
                 type="text"
                 name="jobRole"
                 placeholder="Job Role"
-                className="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-400 outline-none"
+                value={formData.jobRole}
                 onChange={handleChange}
+                className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition"
               />
             </>
           )}
@@ -169,11 +196,20 @@ export default function Registration() {
           {/* Submit Button */}
           <button
             type="submit"
-            className="w-full bg-blue-600 text-white p-3 rounded-lg font-semibold hover:bg-blue-700 transition"
+            disabled={loading}
+            className="w-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white p-3 rounded-lg font-semibold hover:shadow-lg transition disabled:opacity-50 disabled:cursor-not-allowed mt-6"
           >
-            Register as {formData.role}
+            {loading ? "Creating Account..." : `Register as ${formData.role}`}
           </button>
         </form>
+
+        {/* Login Link */}
+        <p className="text-center text-gray-600 mt-6">
+          Already have an account?{" "}
+          <a href="/login" className="text-indigo-600 font-semibold hover:text-purple-600 transition">
+            Login here
+          </a>
+        </p>
       </div>
     </div>
   );

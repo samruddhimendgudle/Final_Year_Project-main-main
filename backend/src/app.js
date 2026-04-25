@@ -15,6 +15,8 @@ app.use(cookieParser());
 // Routes
 app.use("/api/auth", require("./routes/auth.routes"));
 app.use("/api/experience", require("./routes/experience.routes"));
+app.use("/api/jobs", require("./routes/job.routes"));
+app.use("/api/internships", require("./routes/internship.routes"));
 app.use("/api/genai", require("./routes/genai.routes"));
 app.use("/api/meetings", require("./routes/meeting.routes"));
 

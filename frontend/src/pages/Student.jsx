@@ -9,7 +9,6 @@ import MentorChat from "../components/MentorChat";
 import ResumeCompanyMatcher from "../components/ResumeCompanyMatcher";
 
 export default function StudentDashboard() {
-
   const [active, setActive] = useState("mentorship");
 
   const renderSection = () => {
@@ -34,22 +33,22 @@ export default function StudentDashboard() {
   };
 
   return (
-    <div className="flex min-h-screen bg-gray-100">
-
+    <div className="flex min-h-screen bg-gray-50">
       <Sidebar setActive={setActive} />
 
       <div className="flex-1 p-8">
-
         {/* HEADER */}
-        <div className="bg-gradient-to-r from-blue-600 to-indigo-500 text-white p-6 rounded-xl shadow mb-8">
-          <h1 className="text-3xl font-bold">Student Dashboard 🎓</h1>
-          <p className="text-blue-100">
-            Connect with alumni, prepare smarter, and get placed faster.
+        <div className="bg-gradient-to-r from-indigo-600 via-purple-600 to-blue-600 text-white p-8 rounded-2xl shadow-lg mb-8">
+          <h1 className="text-4xl font-bold">Student Dashboard 🎓</h1>
+          <p className="text-indigo-100 mt-2 text-lg">
+            Connect with alumni, prepare smarter, and land your dream role.
           </p>
         </div>
 
-        {renderSection()}
-
+        {/* Content Area */}
+        <div className="bg-white rounded-2xl shadow-lg p-8">
+          {renderSection()}
+        </div>
       </div>
     </div>
   );
