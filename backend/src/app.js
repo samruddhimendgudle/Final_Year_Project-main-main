@@ -19,5 +19,6 @@ app.use("/api/jobs", require("./routes/job.routes"));
 app.use("/api/internships", require("./routes/internship.routes"));
 app.use("/api/genai", require("./routes/genai.routes"));
 app.use("/api/meetings", require("./routes/meeting.routes"));
+app.use("/api/chat", require("./routes/chat.routes"));
 
 module.exports = app;

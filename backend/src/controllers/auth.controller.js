@@ -52,8 +52,13 @@ exports.register = async (req, res) => {
     const user = new User(userData);
     await user.save();
 
+    // 7. Remove password before sending response
+    const userResponse = user.toObject();
+    delete userResponse.password;
+
     res.status(201).json({
-      msg: `${role} registered successfully`
+      message: `${role} registered successfully`,
+      user: userResponse
     });
 
   } catch (err) {

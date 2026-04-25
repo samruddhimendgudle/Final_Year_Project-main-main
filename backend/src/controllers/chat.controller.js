@@ -7,14 +7,15 @@ const User = require("../models/user.model");
 exports.getAvailableAlumni = async (req, res) => {
   try {
     const alumni = await User.find({ role: "alumni" })
-      .select("_id name email company jobRole verified")
-      .limit(50);
-    
+      .select("_id name email company jobRole verified");
+
+    console.log("ALUMNI FOUND:", alumni); // DEBUG
+
     res.json(alumni);
   } catch (err) {
-    res.status(500).json({ 
-      message: "Error fetching alumni", 
-      error: err.message 
+    res.status(500).json({
+      message: "Error fetching alumni",
+      error: err.message
     });
   }
 };

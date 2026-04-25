@@ -15,7 +15,7 @@ const {
 } = require("../controllers/chat.controller");
 
 // Get all alumni (students only)
-router.get("/alumni", auth, isStudent, getAvailableAlumni);
+router.get("/alumni", auth, getAvailableAlumni);
 
 // Get conversation with specific user
 router.get("/:userId", auth, getConversation);

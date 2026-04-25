@@ -1,8 +1,8 @@
-// FILE: frontend/src/components/MentorChat.jsx
+// FILE: frontend/src/components/MentorChat_Enhanced.jsx
 
 import { useEffect, useState } from "react";
 import axios from "axios";
-import { FaCircle, FaArrowRight, FaTimes } from "react-icons/fa";
+import { FaCircle, FaArrowRight, FaTimes, FaComment } from "react-icons/fa";
 
 export default function MentorChat() {
   const [alumni, setAlumni] = useState([]);
@@ -13,7 +13,6 @@ export default function MentorChat() {
   const [messageType, setMessageType] = useState("text");
   const [doubtCategory, setDoubtCategory] = useState("");
   const [meetingDate, setMeetingDate] = useState("");
-  const [showMeetingSchedule, setShowMeetingSchedule] = useState(false);
   const [sendingMessage, setSendingMessage] = useState(false);
 
   const doubtCategories = [
@@ -29,24 +28,35 @@ export default function MentorChat() {
   const currentUser = JSON.parse(localStorage.getItem("user")) || {};
 
   // Fetch alumni list
-  useEffect(() => {
-    const fetchAlumni = async () => {
-      try {
-        const res = await axios.get(
-          "http://localhost:5000/api/chat/alumni",
-          { withCredentials: true }
-        );
-        setAlumni(Array.isArray(res.data) ? res.data : []);
-      } catch (err) {
-        console.error("Error fetching alumni:", err);
-        setAlumni([]);
-      } finally {
-        setLoading(false);
-      }
-    };
+ useEffect(() => {
+  const fetchAlumni = async () => {
+    try {
+      const res = await axios.get(
+        "http://localhost:5000/api/chat/alumni",
+        { withCredentials: true }
+      );
 
-    fetchAlumni();
-  }, []);
+      // STEP 4: Print API response
+      console.log("API ALUMNI:", res.data);
+
+      if (Array.isArray(res.data) && res.data.length > 0) {
+        setAlumni(res.data);
+      } else {
+        setAlumni([]);
+      }
+
+    } catch (err) {
+      console.error("API failed:", err);
+
+      // fallback ONLY if API fails
+      setAlumni([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  fetchAlumni();
+}, []);
 
   // Fetch messages when alumni is selected
   useEffect(() => {
@@ -68,7 +78,7 @@ export default function MentorChat() {
     fetchMessages();
     
     // Refresh every 3 seconds
-    const interval = setInterval(fetchMessages, 3000);
+    const interval = setInterval(fetchMessages, 5000);
     return () => clearInterval(interval);
   }, [selectedAlumnus]);
 
@@ -103,7 +113,6 @@ export default function MentorChat() {
       setMessageType("text");
       setDoubtCategory("");
       setMeetingDate("");
-      setShowMeetingSchedule(false);
     } catch (err) {
       console.error("Error sending message:", err);
       alert("Failed to send message: " + (err.response?.data?.msg || err.message));
@@ -123,56 +132,101 @@ export default function MentorChat() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <div className="flex h-[calc(100vh-200px)] gap-6">
-        {/* Alumni List Sidebar */}
-        <div className="w-80 bg-white rounded-2xl shadow-lg p-6 overflow-y-auto">
-          <h2 className="text-2xl font-bold text-indigo-700 mb-6">
-            🗣️ Available Mentors
-          </h2>
+      {!selectedAlumnus ? (
+        // Alumni List View
+        <div className="max-w-6xl mx-auto p-6">
+          <div className="mb-8">
+            <h2 className="text-3xl font-bold text-indigo-700 mb-2">
+              🗣️ Connect with Your Mentors
+            </h2>
+            <p className="text-gray-600">
+              Select an alumni to chat, ask doubts, or schedule a meeting
+            </p>
+          </div>
 
           {alumni.length === 0 ? (
-            <p className="text-gray-500 text-center py-8">No mentors available</p>
+            <div className="text-center py-12 bg-white rounded-2xl shadow">
+              <p className="text-gray-500 text-lg">No mentors available</p>
+            </div>
           ) : (
-            <div className="space-y-3">
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
               {alumni.map((alum) => (
                 <div
                   key={alum._id}
-                  onClick={() => setSelectedAlumnus(alum)}
-                  className={`p-4 rounded-xl cursor-pointer transition duration-300 ${
-                    selectedAlumnus?._id === alum._id
-                      ? "bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-lg"
-                      : "bg-gray-50 hover:bg-indigo-50 border-2 border-gray-200 hover:border-indigo-300"
-                  }`}
+                  className="bg-white rounded-2xl shadow-md hover:shadow-xl transition duration-300 overflow-hidden border-t-4 border-indigo-600"
                 >
-                  <div className="flex items-center gap-2 mb-2">
-                    <FaCircle className={`text-xs ${selectedAlumnus?._id === alum._id ? 'text-green-300' : 'text-green-500'}`} />
-                    <h3 className="font-semibold text-lg">{alum.name}</h3>
+                  {/* Card Header */}
+                  <div className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white p-6">
+                    <div className="flex items-center gap-3 mb-3">
+                      <div className="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center">
+                        <span className="text-xl">👤</span>
+                      </div>
+                      <div>
+                        <h3 className="font-bold text-lg">{alum.name}</h3>
+                        <div className="flex items-center gap-1 text-indigo-100 text-sm">
+                          <FaCircle className="text-xs text-green-300" />
+                          Online
+                        </div>
+                      </div>
+                    </div>
                   </div>
-                  <p className={`text-sm ${selectedAlumnus?._id === alum._id ? 'text-indigo-100' : 'text-gray-600'}`}>
-                    {alum.jobRole}
-                  </p>
-                  <p className={`text-xs ${selectedAlumnus?._id === alum._id ? 'text-indigo-200' : 'text-gray-500'}`}>
-                    @ {alum.company}
-                  </p>
+
+                  {/* Card Content */}
+                  <div className="p-6 space-y-4">
+                    <div>
+                      <p className="text-gray-600 text-sm font-semibold">Current Role</p>
+                      <p className="text-lg font-bold text-gray-800">{alum.jobRole}</p>
+                    </div>
+
+                    <div>
+                      <p className="text-gray-600 text-sm font-semibold">Company</p>
+                      <p className="text-lg font-bold text-gray-800">{alum.company}</p>
+                    </div>
+
+                    {alum.verified && (
+                      <div className="bg-green-50 p-2 rounded-lg text-center">
+                        <p className="text-green-700 text-sm font-semibold">✓ Verified Alumni</p>
+                      </div>
+                    )}
+
+                    {/* Chat Button */}
+                    <button
+                      onClick={() => setSelectedAlumnus(alum)}
+                      className="w-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white py-3 rounded-lg hover:shadow-lg transition font-semibold flex items-center justify-center gap-2 mt-4"
+                    >
+                      <FaComment className="text-lg" />
+                      Start Chat
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>
           )}
         </div>
-
-        {/* Chat Area */}
-        {selectedAlumnus ? (
+      ) : (
+        // Chat View
+        <div className="flex h-[calc(100vh-100px)] gap-6 p-6">
+          {/* Messages Area - Full Width */}
           <div className="flex-1 bg-white rounded-2xl shadow-lg flex flex-col">
             {/* Chat Header */}
-            <div className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white p-6 rounded-t-2xl flex justify-between items-start">
+            <div className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white p-6 rounded-t-2xl flex justify-between items-start sticky top-0 z-10">
               <div>
                 <h2 className="text-2xl font-bold">{selectedAlumnus.name}</h2>
                 <p className="text-indigo-100">
                   {selectedAlumnus.jobRole} at {selectedAlumnus.company}
                 </p>
+                <div className="flex items-center gap-2 mt-2">
+                  <FaCircle className="text-xs text-green-300" />
+                  <span className="text-sm">Active now</span>
+                </div>
               </div>
               <button
-                onClick={() => setSelectedAlumnus(null)}
+                onClick={() => {
+                  setSelectedAlumnus(null);
+                  setMessages([]);
+                  setInputMessage("");
+                  setMessageType("text");
+                }}
                 className="text-2xl hover:scale-110 transition"
               >
                 <FaTimes />
@@ -183,9 +237,10 @@ export default function MentorChat() {
             <div className="flex-1 overflow-y-auto p-6 space-y-4 bg-gray-50">
               {messages.length === 0 ? (
                 <div className="flex items-center justify-center h-full text-gray-500">
-                  <p className="text-center">
-                    No messages yet. Start the conversation! 💬
-                  </p>
+                  <div className="text-center">
+                    <FaComment className="text-5xl mx-auto mb-3 text-indigo-300" />
+                    <p className="text-lg">No messages yet. Start the conversation! 💬</p>
+                  </div>
                 </div>
               ) : (
                 messages.map((msg, index) => (
@@ -240,7 +295,6 @@ export default function MentorChat() {
                 <button
                   onClick={() => {
                     setMessageType("text");
-                    setShowMeetingSchedule(false);
                   }}
                   className={`px-4 py-2 rounded-lg font-medium transition ${
                     messageType === "text"
@@ -253,7 +307,6 @@ export default function MentorChat() {
                 <button
                   onClick={() => {
                     setMessageType("doubt");
-                    setShowMeetingSchedule(false);
                   }}
                   className={`px-4 py-2 rounded-lg font-medium transition ${
                     messageType === "doubt"
@@ -266,7 +319,6 @@ export default function MentorChat() {
                 <button
                   onClick={() => {
                     setMessageType("meeting_request");
-                    setShowMeetingSchedule(true);
                   }}
                   className={`px-4 py-2 rounded-lg font-medium transition ${
                     messageType === "meeting_request"
@@ -349,14 +401,8 @@ export default function MentorChat() {
               </p>
             </div>
           </div>
-        ) : (
-          <div className="flex-1 bg-white rounded-2xl shadow-lg flex items-center justify-center">
-            <p className="text-gray-500 text-lg text-center">
-              Select a mentor from the list to start chatting 👈
-            </p>
-          </div>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 }
